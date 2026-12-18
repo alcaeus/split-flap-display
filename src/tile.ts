@@ -15,7 +15,7 @@ export interface StageHost extends HTMLElement {
   readonly stage: Stage;
 }
 
-const DEFAULT_STEP_MS = 120;
+const DEFAULT_STEP_MS = 90;
 const DEFAULT_VARIATION = 0.1;
 const FLAP_TAG = "split-flap-flap";
 

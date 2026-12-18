@@ -138,19 +138,19 @@ board.setText("HELLO");</code></pre>
 
     <section class="wide">
       <h2>How fast should it flip?</h2>
-      <p>Every flap takes <code>step-ms</code> milliseconds, and each tile runs a random 10% faster or slower so they don't move in lockstep. The default is 120. A tile that has to go a full lap passes every flap on its reel, so a longer reel takes longer. Try it.</p>
+      <p>Every flap takes <code>step-ms</code> milliseconds, and each tile runs a random 10% faster or slower so they don't move in lockstep. The default is 90. A tile that has to go a full lap passes every flap on its reel, so a longer reel takes longer. Try it.</p>
       <div class="controls">
         <label class="slider" for="speed"><code>step-ms</code>
-          <input id="speed" type="range" min="20" max="300" step="5" value="120">
+          <input id="speed" type="range" min="20" max="300" step="5" value="90">
         </label>
-        <output id="speed-out" for="speed">120 ms</output>
+        <output id="speed-out" for="speed">90 ms</output>
         <button class="chip" id="speed-flip" type="button">Flip it</button>
       </div>
       <div class="frame wide-frame">
-        <split-flap-board id="speedboard" class="themed speed" step-ms="120"></split-flap-board>
+        <split-flap-board id="speedboard" class="themed speed" step-ms="90"></split-flap-board>
       </div>
       <p class="note" id="speed-note"></p>
-      <pre class="inline"><code>&lt;split-flap-board step-ms="120"&gt;…&lt;/split-flap-board&gt;     &lt;!-- tiles inherit it; a tile's own step-ms wins --&gt;</code></pre>
+      <pre class="inline"><code>&lt;split-flap-board step-ms="90"&gt;…&lt;/split-flap-board&gt;     &lt;!-- tiles inherit it; a tile's own step-ms wins --&gt;</code></pre>
     </section>
 
     <section class="wide">

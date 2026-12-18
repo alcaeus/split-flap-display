@@ -251,7 +251,7 @@ const describeSpeed = () => {
   speedOut.textContent = `${ms} ms`;
   const lap = ((flaps - 1) * ms) / 1000;
   speedNote.textContent = `${flaps} flaps on this reel: the longest trip, one flap short of a full lap, takes ${lap.toFixed(1)} s. ${
-    ms === 120 ? "120 ms is the default." : ms < 120 ? "Faster than the default." : "Slower than the default."
+    ms === 90 ? "90 ms is the default." : ms < 90 ? "Faster than the default." : "Slower than the default."
   }`;
 };
 speed.addEventListener("input", () => {

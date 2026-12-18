@@ -54,7 +54,7 @@ tile outside a board draws itself.
 - `reel`: presets and number ranges, separated by spaces. `alphanumeric` (default:
   blank, `A–Z`, `0–9` and `. , : - / + ! ? % $ & '`), `digits`, `colors` (blank and eight colour flaps), or a range such
   as `00..59`, padded to the width of the first number. Ranges have no blank flap.
-- `step-ms` (default 120) and `step-variation` (default 0.1, each tile is a fixed random amount
+- `step-ms` (default 90) and `step-variation` (default 0.1, each tile is a fixed random amount
   faster or slower). A tile uses its own attributes, then those of its board.
 - `name`: lets `board.set()` find the tile and keeps it out of `setText()`.
 
