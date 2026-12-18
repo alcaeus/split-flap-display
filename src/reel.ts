@@ -1,13 +1,22 @@
+/** What a flap looks like. The board draws it onto a canvas. */
+export interface Face {
+  /** Identity for the drawing cache: equal keys draw the same picture. */
+  readonly key: string;
+  /** Solid background, replacing the flap colour. */
+  readonly color?: string;
+  /** Text, drawn condensed to fit the tile. */
+  readonly text?: string;
+  /** Image (URL) drawn instead of the text, contained in the tile. */
+  readonly src?: string;
+}
+
 /** One flap on a reel. */
 export interface Flap {
   /** What you set on a tile (`value`) to show this flap. */
   readonly id: string;
-  /** Solid background, replacing the flap colour. */
-  readonly color?: string;
   /** Accessible name. Defaults to the id. */
   readonly label: string;
-  /** Nodes cloned onto each face that shows this flap. Empty for a blank. */
-  readonly content: readonly Node[];
+  readonly face: Face;
 }
 
 /** An ordered, circular list of flaps. A tile only ever rotates forward through it. */
@@ -46,9 +55,8 @@ const range = (from: string, to: string): string[] => {
 
 const text = (id: string, color?: string): Flap => ({
   id,
-  color,
   label: id,
-  content: id === BLANK || color ? [] : [document.createTextNode(id)],
+  face: { key: `t:${id}:${color ?? ""}`, color, text: id === BLANK || color ? undefined : id },
 });
 
 const PRESETS: Record<string, () => Flap[]> = {

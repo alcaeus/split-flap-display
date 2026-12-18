@@ -1,4 +1,5 @@
 import { BLANK, tokenize } from "./reel.js";
+import { Stage } from "./stage.js";
 import type { SplitFlapTile } from "./tile.js";
 
 /** `<split-flap-row>`: a line of tiles. It is a flex row by default; style it however you like. */
@@ -15,15 +16,33 @@ export class SplitFlapRow extends HTMLElement {}
  */
 export class SplitFlapBoard extends HTMLElement {
   #labelQueued = false;
+  #stage: Stage | null = null;
+
+  /** The canvas all tiles of this board are drawn on. */
+  get stage(): Stage {
+    return (this.#stage ??= new Stage(this));
+  }
 
   connectedCallback(): void {
     this.setAttribute("role", "img");
     this.addEventListener("split-flap-change", this.#onChange);
+    // Tiles upgraded before this board could not find its stage. Tiles not upgraded yet will.
+    for (const tile of this.tiles) if (typeof tile.attach === "function") tile.attach(this.stage);
     this.#updateLabel();
   }
 
   disconnectedCallback(): void {
     this.removeEventListener("split-flap-change", this.#onChange);
+    this.#stage?.dispose();
+    this.#stage = null;
+  }
+
+  /**
+   * Read the tiles' places and looks again. The board does so by itself when it or a tile is
+   * resized or its `class` or `style` changes; call this after other style changes.
+   */
+  refresh(): void {
+    this.stage.refresh();
   }
 
   /** Every tile in the board, in document order. */

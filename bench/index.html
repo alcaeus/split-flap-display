@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>split-flap bench</title>
+  <style>
+    body { margin: 0; padding: 1rem; background: #0b0b0c; color: #ddd; font: 14px/1.5 ui-monospace, Menlo, monospace; }
+    .bar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: 1rem; }
+    a, button, select { color: #ddd; background: #1d1d20; border: 1px solid #444; border-radius: 4px; padding: .25rem .6rem; font: inherit; text-decoration: none; cursor: pointer; }
+    a.on { background: #eee; color: #111; }
+    #stats { white-space: pre; margin: 1rem 0; min-height: 9em; }
+    #live { color: #8f8; }
+    .frame { container-type: inline-size; width: min(100%, 1100px); border-radius: .9rem; overflow: hidden; background: #141414; }
+    canvas { width: 100%; display: block; }
+
+    /* The DOM board, sized the way the showcase site sizes it. */
+    split-flap-board {
+      --gap: .45cqw; --pad: 1.6cqw; --cols: 22;
+      --w: calc((100cqw - 2 * var(--pad) - (var(--cols) - 1) * var(--gap)) / var(--cols));
+      --split-flap-gap: var(--gap); --split-flap-padding: var(--pad);
+      --split-flap-width: var(--w); --split-flap-height: calc(var(--w) / .6);
+      --split-flap-radius: calc(var(--w) * .07);
+      display: flex; flex-wrap: wrap; width: 100%;
+    }
+    split-flap-row { gap: var(--gap); }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <span>impl:</span>
+    <a id="impl-dom" href="?impl=dom">dom (new)</a>
+    <a id="impl-canvas" href="?impl=canvas">canvas (original)</a>
+    <span>mode:</span>
+    <a id="mode-full" href="#" data-mode="full">full flip (random, worst case)</a>
+    <a id="mode-text" href="#" data-mode="text">text scenes (realistic)</a>
+    <button id="run">Run 6 cycles</button>
+    <span id="live"></span>
+  </div>
+  <div id="stats">Press "Run".</div>
+  <div class="frame" id="frame"></div>
+  <script type="module" src="./bench.ts"></script>
+</body>
+</html>

@@ -22,7 +22,7 @@ describe("presets", () => {
   it("combines presets without duplicating the blank", () => {
     const reel = presetReel("digits colors");
     expect(reel.filter((f) => f.id === " ")).toHaveLength(1);
-    expect(reel.at(-1)).toMatchObject({ id: "black", color: "#121212" });
+    expect(reel.at(-1)).toMatchObject({ id: "black", face: { color: "#121212" } });
   });
   it("builds zero-padded number ranges for wide tiles", () => {
     const reel = presetReel("00..23");

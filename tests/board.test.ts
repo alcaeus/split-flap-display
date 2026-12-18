@@ -4,10 +4,12 @@ import type { SplitFlapBoard } from "../src/board";
 import type { SplitFlapTile } from "../src/tile";
 
 beforeEach(() => {
-  vi.useFakeTimers();
-  (HTMLElement.prototype as { animate?: unknown }).animate = undefined;
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance", "Date"] });
 });
 afterEach(() => vi.useRealTimers());
+
+/** Advance by `ms` plus a frame: the board only notices a landed flap on its next frame. */
+const run = (ms: number) => vi.advanceTimersByTimeAsync(ms + 40);
 
 const tiles = (n: number, extra = "") => `<split-flap-tile ${extra}></split-flap-tile>`.repeat(n);
 
@@ -22,7 +24,7 @@ describe("split-flap-board", () => {
   it("spreads text over the tiles of one row, padding with blanks", async () => {
     const el = board(`<split-flap-row>${tiles(5)}</split-flap-row>`);
     const done = el.setText("HI");
-    await vi.advanceTimersByTimeAsync(10 * 50);
+    await run(10 * 50);
     await done;
     expect(shown(el)).toEqual(["H", "I", " ", " ", " "]);
   });
@@ -77,7 +79,7 @@ describe("split-flap-board", () => {
     void el.settled().then(done);
     await vi.advanceTimersByTimeAsync(30);
     expect(done).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(10 * 30);
+    await run(10 * 30);
     expect(done).toHaveBeenCalled();
   });
 
@@ -85,7 +87,7 @@ describe("split-flap-board", () => {
     const el = board(`<split-flap-row>${tiles(1, 'value="A"')}</split-flap-row>`);
     const t = el.tiles[0];
     t.value = "B";
-    await vi.advanceTimersByTimeAsync(10);
+    await run(10);
     expect(t.current).toBe("B");
   });
 
@@ -94,7 +96,7 @@ describe("split-flap-board", () => {
       `<split-flap-row>${tiles(3)}</split-flap-row><split-flap-row>${tiles(2)}</split-flap-row>`,
     );
     el.setText(["HI", "OK"]);
-    await vi.advanceTimersByTimeAsync(10 * 50);
+    await run(10 * 50);
     expect(el.getAttribute("aria-label")).toBe("HI / OK");
   });
 });

@@ -18,6 +18,7 @@
   "sideEffects": true,
   "scripts": {
     "dev": "vite demo",
+    "bench": "vite bench",
     "build": "vite build && tsc -p tsconfig.build.json",
     "build:demo": "vite build demo --base ./ --outDir ../demo-dist --emptyOutDir",
     "test": "vitest run",

@@ -1,8 +1,11 @@
 # split-flap-display
 
 Split-flap (Solari) boards as web components. There is no fixed grid: a board is markup, you lay
-the tiles out with CSS, and a flap can show text, a colour, or anything you can put in HTML, such as
-an SVG logo. No dependencies, no framework, no sound.
+the tiles out with CSS, and a flap can show text, a colour, or an SVG or image such as a logo. No
+dependencies, no framework, no sound.
+
+The tiles are ordinary elements, so CSS places them. The board paints them all onto **one canvas**
+laid over it, which keeps a screen full of flipping tiles smooth.
 
 ```html
 <split-flap-board id="board" step-ms="100">
@@ -32,9 +35,9 @@ npm run dev                      # the demo, with a departure board, a clock and
 | `<split-flap-board>` | A container of tiles with helpers to set many at once. |
 | `<split-flap-row>` | A line of tiles. Optional; a board without rows is one line. |
 
-Importing the package registers all four. Nothing is drawn by the board or the row: they are flex
-containers you can restyle, and tiles may sit anywhere inside them (in wrappers, in a grid, next
-to plain text).
+Importing the package registers all four. The board and the row are flex containers you can
+restyle, and tiles may sit anywhere inside a board (in wrappers, in a grid, next to plain text). A
+tile outside a board draws itself.
 
 ### Tile
 
@@ -68,8 +71,7 @@ recalculated from where it lands, so a flap the tile just passed means going all
 
 #### Custom flaps
 
-Write the flaps yourself, in the order they should flip. Each flap's children are cloned onto the
-tile's faces, so they can be text, `<svg>`, `<img>`, or any HTML:
+Write the flaps yourself, in the order they should flip:
 
 ```html
 <split-flap-tile name="operator" value="coast">
@@ -83,8 +85,10 @@ tile's faces, so they can be text, `<svg>`, `<img>`, or any HTML:
 
 - `value` is the id (default: the flap's text; an empty flap is the blank). `label` is its name for
   screen readers. `color` sets a solid background.
-- Clones live inside the tile's shadow DOM, so page CSS does not reach them. Style SVG with its own
-  attributes, or with `currentColor`, which is the tile's text colour.
+- What a flap shows is read from it, because the board draws it on a canvas: an `<svg>` or `<img>`
+  child is drawn as an image, contained in the tile; otherwise its text is drawn, condensed to fit.
+  Other HTML is not rendered. An SVG is drawn on its own, so it cannot use `currentColor` or page CSS:
+  give it explicit colours.
 - Adding or removing flaps rebuilds the reel, and the tile then shows its `value` at once.
 
 ### Board
@@ -117,9 +121,15 @@ Size and look are custom properties, set on a tile, a board, or anything above t
 | `--split-flap-radius` | `0.2rem` |
 | `--split-flap-board-color`, `--split-flap-gap`, `--split-flap-padding` | board background and spacing |
 
-A wide tile is just a wider `--split-flap-width`, such as the clock in the demo. Tiles expose
-`part`s (`tile`, `half`, `top`, `bottom`, `leaf`, `face`, `hinge`) for `::part()` rules. The board
-and row styles are in a `<style id="split-flap-styles">` first in `<head>`, so yours win.
+A wide tile is just a wider `--split-flap-width`, such as the clock in the demo. The tile's
+stylesheet maps the properties onto ordinary ones (the flap colour is its `border-color`, the hinge
+its `outline-color`, the radius its `border-radius`, the text its `color`), so `rem`, `calc()` and
+`var()` all work, and each tile can look different. The board and tile styles are in a
+`<style id="split-flap-styles">` first in `<head>`, so yours win.
+
+The board reads the tiles' places and looks when it or a tile is resized and when a `class` or
+`style` attribute changes. After any other change that affects them, such as a media query that
+you toggle in script, call `board.refresh()`.
 
 Browsers with `prefers-reduced-motion: reduce` get tiles that jump straight to their value.
 
@@ -127,6 +137,7 @@ Browsers with `prefers-reduced-motion: reduce` get tiles that jump straight to t
 
 ```sh
 npm run dev         # demo
+npm run bench       # frame meter: see bench/README.md
 npm test            # Vitest in happy-dom
 npm run typecheck
 npm run build       # dist/ (ES module + types)

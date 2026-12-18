@@ -8,11 +8,15 @@ const tile = (attrs = "", inner = ""): SplitFlapTile => {
 };
 
 beforeEach(() => {
-  vi.useFakeTimers();
-  // Fake timers drive the fallback path, which is also what browsers without Web Animations take.
-  (HTMLElement.prototype as { animate?: unknown }).animate = undefined;
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance", "Date"] });
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+/** Advance by `ms` plus a frame: the board only notices a landed flap on its next frame. */
+const run = (ms: number) => vi.advanceTimersByTimeAsync(ms + 40);
 
 const steps = (el: SplitFlapTile) => {
   const seen: string[] = [];
@@ -31,7 +35,7 @@ describe("split-flap-tile", () => {
     const el = tile('value="6"');
     const seen = steps(el);
     el.value = "7";
-    await vi.advanceTimersByTimeAsync(100);
+    await run(100);
     expect(seen).toEqual(["7"]);
     expect(el.current).toBe("7");
   });
@@ -40,7 +44,7 @@ describe("split-flap-tile", () => {
     const el = tile('value="7"');
     const seen = steps(el);
     el.value = "6";
-    await vi.advanceTimersByTimeAsync(100 * 50);
+    await run(100 * 50);
     expect(seen).toHaveLength(el.reel.length - 1);
     expect(seen.at(-1)).toBe("6");
     expect(seen[0]).toBe("8");
@@ -50,7 +54,7 @@ describe("split-flap-tile", () => {
     const el = tile('value="A"');
     const seen = steps(el);
     el.value = "A";
-    await vi.advanceTimersByTimeAsync(1000);
+    await run(1000);
     expect(seen).toEqual([]);
   });
 
@@ -60,7 +64,7 @@ describe("split-flap-tile", () => {
     el.value = "E";
     await vi.advanceTimersByTimeAsync(150); // B has landed, C is falling
     el.value = "D";
-    await vi.advanceTimersByTimeAsync(1000);
+    await run(1000);
     expect(seen).toEqual(["B", "C", "D"]);
   });
 
@@ -70,7 +74,7 @@ describe("split-flap-tile", () => {
     el.value = "C";
     await vi.advanceTimersByTimeAsync(150); // B landed, C falling
     el.value = "B";
-    await vi.advanceTimersByTimeAsync(100 * 50);
+    await run(100 * 50);
     expect(seen.slice(0, 2)).toEqual(["B", "C"]);
     expect(seen).toHaveLength(2 + el.reel.length - 1);
     expect(seen.at(-1)).toBe("B");
@@ -91,9 +95,9 @@ describe("split-flap-tile", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const el = tile('value="A"');
     el.value = "é";
-    await vi.advanceTimersByTimeAsync(100 * 50);
+    await run(100 * 50);
     el.value = "ü";
-    await vi.advanceTimersByTimeAsync(100 * 50);
+    await run(100 * 50);
     expect(el.current).toBe(" ");
     expect(warn).toHaveBeenCalledTimes(1);
   });
@@ -107,31 +111,34 @@ describe("split-flap-tile", () => {
     const el = tile('reel="digits" value="5"');
     expect(el.reel.map((f) => f.id).join("")).toBe(" 0123456789");
     el.value = "0";
-    await vi.advanceTimersByTimeAsync(100 * 20);
+    await run(100 * 20);
     expect(el.current).toBe("0");
   });
 
-  it("builds its reel from <split-flap-flap> children, in order, with SVG content", async () => {
+  it("builds its reel from <split-flap-flap> children, in order, reading faces from their content", async () => {
     const el = tile(
       'value="a"',
       `<split-flap-flap value=" "></split-flap-flap>
        <split-flap-flap value="a" label="Operator A"><svg viewBox="0 0 1 1"><rect width="1" height="1"/></svg></split-flap-flap>
-       <split-flap-flap value="b" color="#e2001a">B</split-flap-flap>`,
+       <split-flap-flap value="b" color="#e2001a">B</split-flap-flap>
+       <split-flap-flap value="c">C</split-flap-flap>`,
     );
     await vi.advanceTimersByTimeAsync(0); // the parser connects a tile before its children exist
-    expect(el.reel.map((f) => f.id)).toEqual([" ", "a", "b"]);
+    expect(el.reel.map((f) => f.id)).toEqual([" ", "a", "b", "c"]);
     expect(el.current).toBe("a");
-    const root = el.shadowRoot!;
-    expect(root.querySelector(".top .face svg")).not.toBeNull();
+    expect(el.reel[1].face.src).toMatch(/^blob:|^data:/);
+    expect(el.reel[1].face.text).toBeUndefined();
+    expect(el.reel[2].face).toMatchObject({ color: "#e2001a", text: undefined });
+    expect(el.reel[3].face.text).toBe("C");
     expect(el.getAttribute("aria-label")).toBe("Operator A");
-    el.value = "b";
-    await vi.advanceTimersByTimeAsync(100);
-    expect(root.querySelector(".top .face")?.textContent).toBe("B");
-    expect((root.querySelector(".top") as HTMLElement).style.getPropertyValue("--_color")).toBe("#e2001a");
+    el.value = "c";
+    await run(300);
+    expect(el.current).toBe("c");
   });
 
   it("rebuilds when flaps are added", async () => {
     const el = tile('value="a"', `<split-flap-flap value="a"></split-flap-flap>`);
+    await vi.advanceTimersByTimeAsync(0);
     el.insertAdjacentHTML("beforeend", `<split-flap-flap value="b"></split-flap-flap>`);
     await vi.advanceTimersByTimeAsync(0);
     expect(el.reel.map((f) => f.id)).toEqual(["a", "b"]);
@@ -139,7 +146,7 @@ describe("split-flap-tile", () => {
   });
 
   it("jumps straight to the target with reduced motion, without steps", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     const el = tile('value="A"');
     const seen = steps(el);
     el.value = "Z";
