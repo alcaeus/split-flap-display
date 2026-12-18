@@ -52,8 +52,8 @@ const text = (id: string, color?: string): Flap => ({
 });
 
 const PRESETS: Record<string, () => Flap[]> = {
-  /** `[" ", A–Z, 0–9, ".", ":", "-", "/", "+"]` */
-  alphanumeric: () => [BLANK, ...range("A", "Z"), ...range("0", "9"), ".", ":", "-", "/", "+"].map((c) => text(c)),
+  /** `[" ", A–Z, 0–9, and . , : - / + ! ? % $ & ']` */
+  alphanumeric: () => [BLANK, ...range("A", "Z"), ...range("0", "9"), ...[..."., :-/+!?%$&'"].filter((c) => c !== " ")].map((c) => text(c)),
   digits: () => [BLANK, ...range("0", "9")].map((c) => text(c)),
   /** Blank, then the eight colour flaps. */
   colors: () => [text(BLANK), ...Object.entries(COLORS).map(([id, color]) => ({ ...text(id, color), label: id }))],

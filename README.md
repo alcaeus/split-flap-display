@@ -39,7 +39,7 @@ to plain text).
 ### Tile
 
 ```html
-<split-flap-tile value="A"></split-flap-tile>                 <!-- A–Z, 0–9 and a few symbols -->
+<split-flap-tile value="A"></split-flap-tile>                 <!-- A–Z, 0–9 and symbols -->
 <split-flap-tile reel="digits" value="7"></split-flap-tile>
 <split-flap-tile reel="00..23" value="07"></split-flap-tile>  <!-- one wide tile for two digits -->
 <split-flap-tile reel="colors" value="green"></split-flap-tile>
@@ -49,7 +49,7 @@ to plain text).
   Lower case falls back to upper case. A value that is not on the reel flips to the blank flap and
   warns once. Set it as an attribute or as `tile.value`.
 - `reel`: presets and number ranges, separated by spaces. `alphanumeric` (default:
-  blank, `A–Z`, `0–9`, `.:-/+`), `digits`, `colors` (blank and eight colour flaps), or a range such
+  blank, `A–Z`, `0–9` and `. , : - / + ! ? % $ & '`), `digits`, `colors` (blank and eight colour flaps), or a range such
   as `00..59`, padded to the width of the first number. Ranges have no blank flap.
 - `step-ms` (default 120) and `step-variation` (default 0.1, each tile is a fixed random amount
   faster or slower). A tile uses its own attributes, then those of its board.

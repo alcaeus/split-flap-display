@@ -16,7 +16,7 @@ describe("forwardSteps", () => {
 describe("presets", () => {
   it("builds the alphanumeric reel with a leading blank", () => {
     const reel = presetReel("alphanumeric");
-    expect(reel.map((f) => f.id).join("")).toBe(" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:-/+");
+    expect(reel.map((f) => f.id).join("")).toBe(" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:-/+!?%$&'");
     expect(blankIndex(reel)).toBe(0);
   });
   it("combines presets without duplicating the blank", () => {
