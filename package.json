@@ -1,0 +1,32 @@
+{
+  "name": "split-flap-display",
+  "version": "0.1.0",
+  "description": "Split-flap (Solari) board web components: style the layout with plain CSS, put text, colours or SVG on the flaps.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/split-flap-display.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/split-flap-display.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": true,
+  "scripts": {
+    "dev": "vite demo",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "build:demo": "vite build demo --outDir ../demo-dist --emptyOutDir",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

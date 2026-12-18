@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>split-flap-display</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 2rem; background: #0b0b0c; color: #ddd; display: grid; gap: 2.5rem; justify-items: start; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    h2 { margin: 0 0 .6rem; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #888; }
+    p { margin: 0; max-width: 60ch; color: #999; }
+    code { color: #ccc; }
+
+    /* Layout and look are plain CSS. Rows are flex rows; tiles are sized by custom properties. */
+    .departures { --split-flap-width: 2.1rem; --split-flap-height: 3.4rem; }
+    .departures split-flap-row { gap: .25rem; align-items: center; }
+    .departures .gap { width: 1.2rem; }
+    .departures split-flap-tile[name^="logo"] { --split-flap-width: 4.4rem; }
+    .departures split-flap-tile[name^="h"], .departures split-flap-tile[name^="m"] { --split-flap-width: 4.2rem; }
+
+    .clock { --split-flap-width: 4.6rem; --split-flap-height: 6.4rem; --split-flap-font-scale: .8; width: fit-content; }
+    .clock .sep { align-self: center; font: 700 3rem/1 system-ui; color: #666; }
+
+    .paper {
+      --split-flap-flap-color: #f1ede2; --split-flap-text-color: #222; --split-flap-board-color: #cfc8b6;
+      --split-flap-hinge-color: rgba(0,0,0,.35); --split-flap-radius: .5rem; --split-flap-gap: .4rem;
+      --split-flap-width: 3rem; --split-flap-height: 4.2rem; --split-flap-font-family: Georgia, serif;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>split-flap-display</h1>
+    <p>Boards are markup. Lay tiles out with CSS, give them any reel, put SVG on the flaps.</p>
+  </header>
+
+  <section>
+    <h2>Departures: logo tile, wide time tiles, status colour</h2>
+    <split-flap-board class="departures" id="departures" step-ms="90">
+      <!-- rows are generated in main.ts so the markup stays short; see README for the pattern -->
+    </split-flap-board>
+  </section>
+
+  <section>
+    <h2>Clock: two-digit tiles with <code>reel="00..23"</code></h2>
+    <split-flap-board class="clock" id="clock" step-ms="140">
+      <split-flap-row style="justify-content: center; align-items: center;">
+        <split-flap-tile name="h" reel="00..23" value="00"></split-flap-tile>
+        <span class="sep">:</span>
+        <split-flap-tile name="m" reel="00..59" value="00"></split-flap-tile>
+        <span class="sep">:</span>
+        <split-flap-tile name="s" reel="00..59" value="00"></split-flap-tile>
+      </split-flap-row>
+    </split-flap-board>
+  </section>
+
+  <section>
+    <h2>Another look: just custom properties</h2>
+    <split-flap-board class="paper" id="paper" step-ms="110">
+      <split-flap-row>
+        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
+        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
+        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
+      </split-flap-row>
+      <split-flap-row>
+        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
+        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
+        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
+      </split-flap-row>
+    </split-flap-board>
+  </section>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

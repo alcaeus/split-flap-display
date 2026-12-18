@@ -1,0 +1,139 @@
+# split-flap-display
+
+Split-flap (Solari) boards as web components. There is no fixed grid: a board is markup, you lay
+the tiles out with CSS, and a flap can show text, a colour, or anything you can put in HTML, such as
+an SVG logo. No dependencies, no framework, no sound.
+
+```html
+<split-flap-board id="board" step-ms="100">
+  <split-flap-row>
+    <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
+    <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
+  </split-flap-row>
+</split-flap-board>
+
+<script type="module">
+  import "split-flap-display";
+  document.getElementById("board").setText("DONE");
+</script>
+```
+
+```sh
+npm install split-flap-display   # not published yet; clone the repo for now
+npm run dev                      # the demo, with a departure board, a clock and a custom look
+```
+
+## Elements
+
+| Element | Role |
+|---|---|
+| `<split-flap-tile>` | One tile. Flips forward through its reel to `value`. |
+| `<split-flap-flap>` | One flap on a tile's reel. Its children are what the flap shows. |
+| `<split-flap-board>` | A container of tiles with helpers to set many at once. |
+| `<split-flap-row>` | A line of tiles. Optional; a board without rows is one line. |
+
+Importing the package registers all four. Nothing is drawn by the board or the row: they are flex
+containers you can restyle, and tiles may sit anywhere inside them (in wrappers, in a grid, next
+to plain text).
+
+### Tile
+
+```html
+<split-flap-tile value="A"></split-flap-tile>                 <!-- A–Z, 0–9 and a few symbols -->
+<split-flap-tile reel="digits" value="7"></split-flap-tile>
+<split-flap-tile reel="00..23" value="07"></split-flap-tile>  <!-- one wide tile for two digits -->
+<split-flap-tile reel="colors" value="green"></split-flap-tile>
+```
+
+- `value`: the flap to show. A tile shows its first `value` at once and flips on every change.
+  Lower case falls back to upper case. A value that is not on the reel flips to the blank flap and
+  warns once. Set it as an attribute or as `tile.value`.
+- `reel`: presets and number ranges, separated by spaces. `alphanumeric` (default:
+  blank, `A–Z`, `0–9`, `.:-/+`), `digits`, `colors` (blank and eight colour flaps), or a range such
+  as `00..59`, padded to the width of the first number. Ranges have no blank flap.
+- `step-ms` (default 120) and `step-variation` (default 0.1, each tile is a fixed random amount
+  faster or slower). A tile uses its own attributes, then those of its board.
+- `name`: lets `board.set()` find the tile and keeps it out of `setText()`.
+
+`tile.current` is the flap showing now, `tile.settled()` resolves when the tile stops. It
+dispatches `split-flap-change` when its value changes, `split-flap-step` each time a flap lands
+(`detail.id`, `detail.flap`) and `split-flap-settled` when it stops. They bubble.
+
+#### The flip rule
+
+Going from flap `c` to flap `t` on a reel of `n` flaps takes exactly `(t − c + n) % n` steps: always
+forward, wrapping round the end; zero steps means no movement; every flap in between is shown for
+one step. If a new value arrives mid-flip, the flap that is falling finishes and the distance is
+recalculated from where it lands, so a flap the tile just passed means going all the way round.
+
+#### Custom flaps
+
+Write the flaps yourself, in the order they should flip. Each flap's children are cloned onto the
+tile's faces, so they can be text, `<svg>`, `<img>`, or any HTML:
+
+```html
+<split-flap-tile name="operator" value="coast">
+  <split-flap-flap value=" "></split-flap-flap>
+  <split-flap-flap value="coast" label="Coast Express">
+    <svg viewBox="0 0 40 40"><path d="M4 30 Q20 4 36 30Z" fill="#4b84e4"/></svg>
+  </split-flap-flap>
+  <split-flap-flap value="alert" color="#e2523f">!</split-flap-flap>
+</split-flap-tile>
+```
+
+- `value` is the id (default: the flap's text; an empty flap is the blank). `label` is its name for
+  screen readers. `color` sets a solid background.
+- Clones live inside the tile's shadow DOM, so page CSS does not reach them. Style SVG with its own
+  attributes, or with `currentColor`, which is the tile's text colour.
+- Adding or removing flaps rebuilds the reel, and the tile then shows its `value` at once.
+
+### Board
+
+```ts
+await board.setText(["HARBOUR", "SEAVIEW"]); // or "HARBOUR\nSEAVIEW"
+await board.set({ operator: "coast" });       // tiles by name
+await board.settled();
+board.tiles;                                  // every tile, in document order
+```
+
+- `setText()` gives each `<split-flap-row>` one line (the board itself is the row if it has none),
+  spread over the tiles without a `name` by code point, padded with blanks and cut off when too
+  long. 🟥🟧🟨🟩🟦🟪⬜⬛ select the matching colour flaps. Lines beyond the last row are dropped.
+- `set()` sets tiles by `name` and throws on a name it cannot find.
+- The board gives screen readers one label, the text of each row joined with ` / `, and hides its
+  tiles. A tile outside a board is an image with its flap's label.
+
+## Styling
+
+Size and look are custom properties, set on a tile, a board, or anything above them:
+
+| Property | Default |
+|---|---|
+| `--split-flap-width` / `--split-flap-height` | `2.4rem` / `4rem` |
+| `--split-flap-flap-color` | `#2a2a2a` |
+| `--split-flap-text-color` | `#eeede8` |
+| `--split-flap-hinge-color` | `rgba(0, 0, 0, 0.9)` |
+| `--split-flap-font-family` / `-weight` / `-scale` | condensed sans, `700`, `0.68` (glyph height / tile height) |
+| `--split-flap-radius` | `0.2rem` |
+| `--split-flap-board-color`, `--split-flap-gap`, `--split-flap-padding` | board background and spacing |
+
+A wide tile is just a wider `--split-flap-width`, such as the clock in the demo. Tiles expose
+`part`s (`tile`, `half`, `top`, `bottom`, `leaf`, `face`, `hinge`) for `::part()` rules. The board
+and row styles are in a `<style id="split-flap-styles">` first in `<head>`, so yours win.
+
+Browsers with `prefers-reduced-motion: reduce` get tiles that jump straight to their value.
+
+## Development
+
+```sh
+npm run dev         # demo
+npm test            # Vitest in happy-dom
+npm run typecheck
+npm run build       # dist/ (ES module + types)
+```
+
+## Not here yet
+
+- Sound. The flip emits `split-flap-step` for every landing flap, which is the hook a sound add-on
+  would use.
+- Framework wrappers. The elements work in React, Vue and Svelte as they are.
