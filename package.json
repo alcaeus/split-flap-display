@@ -1,6 +1,6 @@
 {
   "name": "split-flap-display",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Split-flap (Solari) board web components: style the layout with plain CSS, put text, colours or SVG on the flaps.",
   "type": "module",
   "license": "MIT",
