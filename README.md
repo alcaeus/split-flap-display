@@ -21,9 +21,19 @@ laid over it, which keeps a screen full of flipping tiles smooth.
 </script>
 ```
 
+Not published to npm; install it from GitHub (the build runs on install via `prepare`):
+
 ```sh
-npm install split-flap-display   # not published yet; clone the repo for now
-npm run dev                      # the demo, with a departure board, a clock and a custom look
+npm install git+https://github.com/alcaeus/split-flap-display.git
+```
+
+Append a tag to pin a release, e.g. `git+https://github.com/alcaeus/split-flap-display.git#v0.1.0`.
+
+To work on the package itself, clone it and run the demo, with a departure board, a clock and a
+custom look:
+
+```sh
+npm run dev
 ```
 
 ## Elements
