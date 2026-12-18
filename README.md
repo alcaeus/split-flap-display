@@ -21,13 +21,16 @@ laid over it, which keeps a screen full of flipping tiles smooth.
 </script>
 ```
 
-Not published to npm; install it from GitHub (the build runs on install via `prepare`):
+Not published to npm; install it from GitHub. The built `dist/` is committed, so no build step runs
+on install:
 
 ```sh
 npm install git+https://github.com/alcaeus/split-flap-display.git
 ```
 
 Append a tag to pin a release, e.g. `git+https://github.com/alcaeus/split-flap-display.git#v0.1.0`.
+Use the `git+https://` URL rather than the `github:` shorthand: npm writes the shorthand into
+lockfiles as `git+ssh://`, which fails on CI machines without an SSH key.
 
 To work on the package itself, clone it and run the demo, with a departure board, a clock and a
 custom look:
@@ -152,6 +155,9 @@ npm test            # Vitest in happy-dom
 npm run typecheck
 npm run build       # dist/ (ES module + types)
 ```
+
+`dist/` is committed so the package installs from git without a build. Run `npm run build` and
+commit `dist/` with every change to `src/`; CI fails when the committed `dist/` is out of date.
 
 ## Not here yet
 
