@@ -180,3 +180,85 @@ themes.addEventListener("click", (event) => {
   themes.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === chip));
   themed.className = `themed ${chip.dataset.theme}`;
 });
+
+// --- Reels -----------------------------------------------------------------------------------
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Run `show(i)` forever, waiting for the board to settle and a pause between scenes. */
+function loop(board: SplitFlapBoard, pause: number, start: number, show: (i: number) => Promise<void> | void): void {
+  let i = 0;
+  void (async () => {
+    await sleep(start);
+    for (;;) {
+      if (!document.hidden) await show(i++);
+      await board.settled();
+      await sleep(pause);
+    }
+  })();
+}
+
+const cardWords = ["HELLO", "BOARD", "FLIP!", "$9.99", "12:45", "A/B-C"];
+const alnum = $<SplitFlapBoard>("#card-alnum");
+loop(alnum, 1800, 500, (i) => alnum.setText(cardWords[i % cardWords.length]));
+
+const digits = $<SplitFlapBoard>("#card-digits");
+const numbers = ["2026", "0042", "1999", "0007", "3141"];
+loop(digits, 1800, 900, (i) => digits.setText(numbers[i % numbers.length]));
+
+const colours = $<SplitFlapBoard>("#card-colors");
+const bars = ["🟩🟩🟩🟩🟩", "🟩🟩🟧🟧🟥", "🟦🟦🟪🟪⬜", "🟥🟥🟥⬛⬛", "🟨🟧🟥🟪🟦"];
+loop(colours, 1800, 1300, (i) => colours.setText(bars[i % bars.length]));
+
+const range = $<SplitFlapBoard>("#card-range");
+const pairs = [["07", "45"], ["12", "00"], ["23", "59"], ["00", "30"]];
+loop(range, 1800, 1700, (i) => range.set({ a: pairs[i % pairs.length][0], b: pairs[i % pairs.length][1] }));
+
+const combined = $<SplitFlapBoard>("#card-combined");
+const mixed = ["OK🟩🟩🟩", "WAIT🟧", "STOP🟥", "GO 🟦🟦", "A1🟪🟪🟪"];
+loop(combined, 1800, 2100, (i) => combined.setText(mixed[i % mixed.length]));
+
+const custom = $<SplitFlapBoard>("#card-custom");
+custom.querySelector("split-flap-tile")!.innerHTML = logos;
+const operators = ["north", "coast", "alpine", "metro", " "];
+loop(custom, 1500, 2500, (i) => custom.set({ logo: operators[i % operators.length] }));
+
+// --- Speed -----------------------------------------------------------------------------------
+
+const speedBoard = $<SplitFlapBoard>("#speedboard");
+const speed = $<HTMLInputElement>("#speed");
+const speedOut = $<HTMLOutputElement>("#speed-out");
+const speedNote = $<HTMLElement>("#speed-note");
+const SPEED_COLS = 14;
+const SPEED_ROWS = 3;
+speedBoard.innerHTML = Array.from(
+  { length: SPEED_ROWS },
+  () => `<split-flap-row>${'<split-flap-tile reel="alphanumeric colors"></split-flap-tile>'.repeat(SPEED_COLS)}</split-flap-row>`,
+).join("");
+
+const speedScenes = [
+  ["", "HELLO WORLD", ""],
+  ["TRAIN 42", "PLATFORM 7", "ON TIME 🟩"],
+  ["", "ZXY 987 QWE", ""],
+  ["GATE B12", "BOARDING", "🟧🟧🟧🟧🟧"],
+];
+let speedScene = 0;
+const showSpeedScene = () => speedBoard.setText(speedScenes[speedScene++ % speedScenes.length].map((l) => centre(l, SPEED_COLS)));
+
+const describeSpeed = () => {
+  const ms = Number(speed.value);
+  const flaps = speedBoard.tiles[0]?.reel.length ?? 0;
+  speedOut.textContent = `${ms} ms`;
+  const lap = ((flaps - 1) * ms) / 1000;
+  speedNote.textContent = `${flaps} flaps on this reel: the longest trip, one flap short of a full lap, takes ${lap.toFixed(1)} s. ${
+    ms === 120 ? "120 ms is the default." : ms < 120 ? "Faster than the default." : "Slower than the default."
+  }`;
+};
+speed.addEventListener("input", () => {
+  // Tiles read the speed from the board each time they start a flip, so it applies to the next one.
+  speedBoard.setAttribute("step-ms", speed.value);
+  describeSpeed();
+});
+$("#speed-flip").addEventListener("click", () => void showSpeedScene());
+describeSpeed();
+loop(speedBoard, 1500, 800, () => showSpeedScene());

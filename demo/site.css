@@ -92,3 +92,20 @@ footer { padding: 2rem 0 3rem; color: var(--muted); font-size: .85rem; border-to
   .big { --cols: 12; }
   .departures { --cols: 20; }
 }
+
+/* Reels */
+.reels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1.4rem; }
+.reel-card { display: flex; flex-direction: column; min-width: 0; }
+.reel-card h3 { margin: 0 0 .3rem; font-size: 1rem; letter-spacing: -.01em; }
+.reel-card .tag { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--ink); border-radius: 99px; padding: .1rem .5rem; vertical-align: middle; margin-left: .3rem; }
+.reel-card p { margin: 0 0 .9rem; font-size: .92rem; color: var(--muted); flex: 1; }
+.reel-card pre { margin-top: .8rem; }
+.card { --cols: 9; --pad: 4cqw; --gap: 1.2cqw; }
+.card split-flap-row { justify-content: center; }
+#card-range split-flap-tile { --split-flap-width: calc(var(--w) * 2.2); }
+#card-custom split-flap-tile { --split-flap-width: calc(var(--w) * 2); }
+.slider { display: inline-flex; align-items: center; gap: .7rem; }
+.slider input { width: min(16rem, 50vw); accent-color: var(--ink); }
+output { font-variant-numeric: tabular-nums; min-width: 4.5ch; }
+.note { color: var(--muted); font-size: .9rem; margin: .8rem 0 0; }
+.speed { --cols: 14; }

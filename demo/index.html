@@ -91,6 +91,69 @@ board.setText("HELLO");</code></pre>
     </section>
 
     <section class="wide">
+      <h2>Reels: what a tile can show</h2>
+      <p>A tile flips <em>forward</em> through its reel, one flap at a time, and shows whichever flap you set as its <code>value</code>. The reel is what changes between a letter tile, a clock tile and a logo tile. Order matters: going to the flap just behind the current one means a full lap.</p>
+      <div class="reels">
+        <article class="reel-card">
+          <h3>alphanumeric <span class="tag">default</span></h3>
+          <p>Blank, <code>A–Z</code>, <code>0–9</code> and <code>. , : - / + ! ? % $ &amp; '</code>: 49 flaps. Lower case finds its capital.</p>
+          <div class="frame card-frame"><split-flap-board id="card-alnum" class="card"><split-flap-row><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile></split-flap-row></split-flap-board></div>
+          <pre><code>&lt;split-flap-tile&gt;&lt;/split-flap-tile&gt;</code></pre>
+        </article>
+        <article class="reel-card">
+          <h3>digits</h3>
+          <p>Blank and <code>0–9</code>: eleven flaps. A short reel means short trips, so counters and scores settle quickly.</p>
+          <div class="frame card-frame"><split-flap-board id="card-digits" class="card"><split-flap-row><split-flap-tile reel="digits"></split-flap-tile><split-flap-tile reel="digits"></split-flap-tile><split-flap-tile reel="digits"></split-flap-tile><split-flap-tile reel="digits"></split-flap-tile></split-flap-row></split-flap-board></div>
+          <pre><code>&lt;split-flap-tile reel="digits"&gt;&lt;/split-flap-tile&gt;</code></pre>
+        </article>
+        <article class="reel-card">
+          <h3>colors</h3>
+          <p>Blank, then red, orange, yellow, green, blue, purple, white and black. Status lights, or a bar made of tiles.</p>
+          <div class="frame card-frame"><split-flap-board id="card-colors" class="card"><split-flap-row><split-flap-tile reel="colors"></split-flap-tile><split-flap-tile reel="colors"></split-flap-tile><split-flap-tile reel="colors"></split-flap-tile><split-flap-tile reel="colors"></split-flap-tile><split-flap-tile reel="colors"></split-flap-tile></split-flap-row></split-flap-board></div>
+          <pre><code>&lt;split-flap-tile reel="colors" value="green"&gt;&lt;/split-flap-tile&gt;</code></pre>
+        </article>
+        <article class="reel-card">
+          <h3>number ranges</h3>
+          <p><code>00..23</code> or <code>00..59</code>: one flap per number, padded to the width of the first. There is no blank, and the tile is as wide as you make it.</p>
+          <div class="frame card-frame"><split-flap-board id="card-range" class="card"><split-flap-row style="justify-content: center"><split-flap-tile name="a" reel="00..99" value="00"></split-flap-tile><split-flap-tile name="b" reel="00..59" value="00"></split-flap-tile></split-flap-row></split-flap-board></div>
+          <pre><code>&lt;split-flap-tile reel="00..59"&gt;&lt;/split-flap-tile&gt;</code></pre>
+        </article>
+        <article class="reel-card">
+          <h3>combined</h3>
+          <p>Name several presets to put them on one reel, for example letters and status colours on the same tile.</p>
+          <div class="frame card-frame"><split-flap-board id="card-combined" class="card"><split-flap-row><split-flap-tile reel="alphanumeric colors"></split-flap-tile><split-flap-tile reel="alphanumeric colors"></split-flap-tile><split-flap-tile reel="alphanumeric colors"></split-flap-tile><split-flap-tile reel="alphanumeric colors"></split-flap-tile><split-flap-tile reel="alphanumeric colors"></split-flap-tile></split-flap-row></split-flap-board></div>
+          <pre><code>&lt;split-flap-tile reel="alphanumeric colors"&gt;&lt;/split-flap-tile&gt;</code></pre>
+        </article>
+        <article class="reel-card">
+          <h3>your own flaps</h3>
+          <p>Write the flaps as <code>&lt;split-flap-flap&gt;</code> children, in the order they should flip: text, a colour, an <code>&lt;svg&gt;</code> or an <code>&lt;img&gt;</code>. The only limit is that a flap is drawn on a canvas, so it can't contain other HTML.</p>
+          <div class="frame card-frame"><split-flap-board id="card-custom" class="card"><split-flap-row style="justify-content: center"><split-flap-tile name="logo"></split-flap-tile></split-flap-row></split-flap-board></div>
+          <pre><code>&lt;split-flap-tile value="coast"&gt;
+  &lt;split-flap-flap value=" "&gt;&lt;/split-flap-flap&gt;
+  &lt;split-flap-flap value="coast"&gt;&lt;svg …/&gt;&lt;/split-flap-flap&gt;
+&lt;/split-flap-tile&gt;</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="wide">
+      <h2>How fast should it flip?</h2>
+      <p>Every flap takes <code>step-ms</code> milliseconds, and each tile runs a random 10% faster or slower so they don't move in lockstep. The default is 120. A tile that has to go a full lap passes every flap on its reel, so a longer reel takes longer. Try it.</p>
+      <div class="controls">
+        <label class="slider" for="speed"><code>step-ms</code>
+          <input id="speed" type="range" min="20" max="300" step="5" value="120">
+        </label>
+        <output id="speed-out" for="speed">120 ms</output>
+        <button class="chip" id="speed-flip" type="button">Flip it</button>
+      </div>
+      <div class="frame wide-frame">
+        <split-flap-board id="speedboard" class="themed speed" step-ms="120"></split-flap-board>
+      </div>
+      <p class="note" id="speed-note"></p>
+      <pre class="inline"><code>&lt;split-flap-board step-ms="120"&gt;…&lt;/split-flap-board&gt;     &lt;!-- tiles inherit it; a tile's own step-ms wins --&gt;</code></pre>
+    </section>
+
+    <section class="wide">
       <h2>Make it yours</h2>
       <p>Size and look are CSS custom properties on the tile, the board, or anything above them. Type something, pick a look.</p>
       <div class="controls">
