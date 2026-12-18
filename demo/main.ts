@@ -2,6 +2,75 @@ import "../src/index";
 import type { SplitFlapBoard } from "../src/board";
 
 const $ = <T extends Element>(sel: string) => document.querySelector(sel) as T;
+const tiles = (n: number) => "<split-flap-tile></split-flap-tile>".repeat(n);
+
+/** Build `rows` rows of `cols` text tiles. */
+function fill(board: SplitFlapBoard, rows: number, cols: number): void {
+  board.innerHTML = Array.from({ length: rows }, () => `<split-flap-row>${tiles(cols)}</split-flap-row>`).join("");
+}
+
+/** Centre a line on `width` tiles. Odd leftovers lean left. */
+const centre = (line: string, width: number) => {
+  const chars = [...line];
+  const left = Math.max(0, Math.floor((width - chars.length) / 2));
+  return " ".repeat(left) + line;
+};
+
+// --- Hero ------------------------------------------------------------------------------------
+
+const hero = $<SplitFlapBoard>("#hero");
+const mobile = matchMedia("(max-width: 760px)");
+const scenes = [
+  ["", "SPLIT FLAP", "BOARDS ARE", "JUST MARKUP", ""],
+  ["TODAY", "", "REVENUE $18,420", "DEPLOYS 32", "UPTIME 99.99% 🟩"],
+  ["", "STYLE IT", "WITH CSS", "", "🟥🟧🟨🟩🟦🟪"],
+  ["NEXT TRAIN", "", "07:35 AIRPORT", "PLATFORM 4", "ON TIME 🟩"],
+  ["", "ANY SVG ON", "ANY FLAP", "", "NO SOUND, NO", "DEPENDENCIES"],
+];
+let sceneIndex = 0;
+let heroCols = 0;
+
+function layoutHero(): void {
+  const cols = mobile.matches ? 12 : 18;
+  if (cols === heroCols) return;
+  heroCols = cols;
+  hero.style.setProperty("--cols", String(cols));
+  fill(hero, 6, cols);
+  void showScene();
+}
+
+function showScene(): Promise<void> {
+  const scene = scenes[sceneIndex % scenes.length];
+  // Lines too long for the board are cut off; the scenes are written to fit 12 tiles or more.
+  const lines = scene.map((l) => centre(l, heroCols));
+  while (lines.length < 6) lines.push("");
+  // A one-row top margin gives the board the look of a header-less board.
+  return hero.setText(lines);
+}
+
+mobile.addEventListener("change", layoutHero);
+layoutHero();
+setInterval(() => {
+  if (document.hidden) return;
+  sceneIndex++;
+  void showScene();
+}, 7000);
+hero.addEventListener("click", () => {
+  sceneIndex++;
+  void showScene();
+});
+
+// --- Tiles in, text out ----------------------------------------------------------------------
+
+const hello = $<SplitFlapBoard>("#hello");
+const helloChips = document.getElementById("hello-chips")!;
+setTimeout(() => void hello.setText("HELLO"), 600);
+helloChips.addEventListener("click", (event) => {
+  const chip = (event.target as HTMLElement).closest<HTMLButtonElement>(".chip");
+  if (!chip) return;
+  helloChips.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === chip));
+  void hello.setText(chip.dataset.text!);
+});
 
 // --- Departures ------------------------------------------------------------------------------
 
@@ -20,7 +89,7 @@ departures.innerHTML = Array.from({ length: 5 }, (_, i) => `
     <split-flap-tile name="h${i}" reel="00..23" value="00"></split-flap-tile>
     <split-flap-tile name="m${i}" reel="00..59" value="00"></split-flap-tile>
     <span class="gap"></span>
-    ${"<split-flap-tile></split-flap-tile>".repeat(10)}
+    ${tiles(10)}
     <span class="gap"></span>
     <split-flap-tile name="status${i}" reel="colors"></split-flap-tile>
   </split-flap-row>`).join("");
@@ -42,37 +111,72 @@ const timetables: Departure[][] = [
     ["metro", 8, 1, "STADIUM", "red"],
   ],
 ];
-
-const show = (list: Departure[]) => {
-  const p = (n: number) => String(n).padStart(2, "0");
+const pad2 = (n: number) => String(n).padStart(2, "0");
+let page = 0;
+function showDepartures(): void {
+  const list = timetables[page++ % timetables.length];
   const named: Record<string, string> = {};
   list.forEach(([logo, hour, minute, , status], i) => {
-    Object.assign(named, { [`logo${i}`]: logo, [`h${i}`]: p(hour), [`m${i}`]: p(minute), [`status${i}`]: status });
+    Object.assign(named, { [`logo${i}`]: logo, [`h${i}`]: pad2(hour), [`m${i}`]: pad2(minute), [`status${i}`]: status });
   });
-  // Named tiles are set by name; the unnamed destination tiles take one line of text per row.
   void departures.set(named);
+  // Named tiles are set by name; the unnamed destination tiles take one line per row.
   void departures.setText(list.map(([, , , destination]) => destination));
-};
-let page = 0;
-show(timetables[0]);
-setInterval(() => show(timetables[++page % timetables.length]), 9000);
+}
+setTimeout(showDepartures, 900);
+setInterval(() => !document.hidden && showDepartures(), 10000);
 
 // --- Clock -----------------------------------------------------------------------------------
 
 const clock = $<SplitFlapBoard>("#clock");
 const tick = () => {
   const now = new Date();
-  const p = (n: number) => String(n).padStart(2, "0");
-  void clock.set({ h: p(now.getHours()), m: p(now.getMinutes()), s: p(now.getSeconds()) });
+  void clock.set({ h: pad2(now.getHours()), m: pad2(now.getMinutes()), s: pad2(now.getSeconds()) });
 };
 tick();
-setInterval(tick, 1000);
+setInterval(() => !document.hidden && tick(), 1000);
 
-// --- Text ------------------------------------------------------------------------------------
+// --- Make it yours ---------------------------------------------------------------------------
 
-const paper = $<SplitFlapBoard>("#paper");
-const messages = [["SPLIT FLAP", "BOARDS"], ["STYLE IT", "WITH CSS"], ["ANY SVG", "ON A FLAP"]];
-let m = 0;
-const next = () => void paper.setText(messages[m++ % messages.length].map((l) => l.padStart(Math.floor((8 + l.length) / 2)).padEnd(8)));
-next();
-setInterval(next, 5000);
+const themed = $<SplitFlapBoard>("#themed");
+const THEMED_COLS = 14;
+const THEMED_ROWS = 3;
+fill(themed, THEMED_ROWS, THEMED_COLS);
+const say = $<HTMLInputElement>("#say");
+
+/** Wrap words onto lines of at most `width`; words longer than a line are cut. */
+function wrap(text: string, width: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const raw of text.toUpperCase().split(/\s+/).filter(Boolean)) {
+    const word = [...raw].slice(0, width).join("");
+    if (line && [...line].length + 1 + [...word].length > width) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+const sayIt = () => {
+  const lines = wrap(say.value, THEMED_COLS).slice(0, THEMED_ROWS);
+  const top = Math.floor((THEMED_ROWS - lines.length) / 2);
+  const padded = [...Array(top).fill(""), ...lines].map((l) => centre(l, THEMED_COLS));
+  void themed.setText(padded);
+};
+let typing: ReturnType<typeof setTimeout>;
+say.addEventListener("input", () => {
+  clearTimeout(typing);
+  typing = setTimeout(sayIt, 250);
+});
+setTimeout(sayIt, 700);
+
+const themes = document.getElementById("themes")!;
+themes.addEventListener("click", (event) => {
+  const chip = (event.target as HTMLElement).closest<HTMLButtonElement>(".chip");
+  if (!chip) return;
+  themes.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === chip));
+  themed.className = `themed ${chip.dataset.theme}`;
+});

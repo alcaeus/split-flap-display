@@ -19,7 +19,7 @@
   "scripts": {
     "dev": "vite demo",
     "build": "vite build && tsc -p tsconfig.build.json",
-    "build:demo": "vite build demo --outDir ../demo-dist --emptyOutDir",
+    "build:demo": "vite build demo --base ./ --outDir ../demo-dist --emptyOutDir",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

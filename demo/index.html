@@ -3,74 +3,124 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>split-flap-display</title>
-  <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
-    body { margin: 0; padding: 2rem; background: #0b0b0c; color: #ddd; display: grid; gap: 2.5rem; justify-items: start; }
-    h1 { margin: 0; font-size: 1.4rem; }
-    h2 { margin: 0 0 .6rem; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #888; }
-    p { margin: 0; max-width: 60ch; color: #999; }
-    code { color: #ccc; }
-
-    /* Layout and look are plain CSS. Rows are flex rows; tiles are sized by custom properties. */
-    .departures { --split-flap-width: 2.1rem; --split-flap-height: 3.4rem; }
-    .departures split-flap-row { gap: .25rem; align-items: center; }
-    .departures .gap { width: 1.2rem; }
-    .departures split-flap-tile[name^="logo"] { --split-flap-width: 4.4rem; }
-    .departures split-flap-tile[name^="h"], .departures split-flap-tile[name^="m"] { --split-flap-width: 4.2rem; }
-
-    .clock { --split-flap-width: 4.6rem; --split-flap-height: 6.4rem; --split-flap-font-scale: .8; width: fit-content; }
-    .clock .sep { align-self: center; font: 700 3rem/1 system-ui; color: #666; }
-
-    .paper {
-      --split-flap-flap-color: #f1ede2; --split-flap-text-color: #222; --split-flap-board-color: #cfc8b6;
-      --split-flap-hinge-color: rgba(0,0,0,.35); --split-flap-radius: .5rem; --split-flap-gap: .4rem;
-      --split-flap-width: 3rem; --split-flap-height: 4.2rem; --split-flap-font-family: Georgia, serif;
-    }
-  </style>
+  <title>split-flap-display · split-flap boards as markup</title>
+  <meta name="description" content="Web components for split-flap (Solari) boards. Lay tiles out with CSS, put text, colours or SVG on the flaps.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141414'/%3E%3Crect x='7' y='6' width='18' height='20' rx='2' fill='%23eeede8'/%3E%3Crect x='7' y='15' width='18' height='2' fill='%23141414'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./site.css">
 </head>
 <body>
-  <header>
-    <h1>split-flap-display</h1>
-    <p>Boards are markup. Lay tiles out with CSS, give them any reel, put SVG on the flaps.</p>
+  <header class="nav">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>split-flap-display</a>
+    <a class="button" href="https://github.com/alcaeus/split-flap-display">GitHub <span aria-hidden="true">↗</span></a>
   </header>
 
-  <section>
-    <h2>Departures: logo tile, wide time tiles, status colour</h2>
-    <split-flap-board class="departures" id="departures" step-ms="90">
-      <!-- rows are generated in main.ts so the markup stays short; see README for the pattern -->
-    </split-flap-board>
-  </section>
+  <main id="top">
+    <section class="hero">
+      <h1>Split-flap boards,<br>written as markup.</h1>
+      <p class="lede">Web components with no fixed grid. Lay the tiles out with CSS, put text, colours or SVG on the flaps, and let them flip.</p>
+      <div class="frame hero-frame">
+        <split-flap-board id="hero" class="big" step-ms="85" title="Click to see the next message"></split-flap-board>
+      </div>
+      <p class="hint">Click the board.</p>
+    </section>
 
-  <section>
-    <h2>Clock: two-digit tiles with <code>reel="00..23"</code></h2>
-    <split-flap-board class="clock" id="clock" step-ms="140">
-      <split-flap-row style="justify-content: center; align-items: center;">
-        <split-flap-tile name="h" reel="00..23" value="00"></split-flap-tile>
-        <span class="sep">:</span>
-        <split-flap-tile name="m" reel="00..59" value="00"></split-flap-tile>
-        <span class="sep">:</span>
-        <split-flap-tile name="s" reel="00..59" value="00"></split-flap-tile>
-      </split-flap-row>
-    </split-flap-board>
-  </section>
+    <section class="split">
+      <div class="copy">
+        <h2>Tiles in, text out</h2>
+        <p>A tile is an element. A board is a container of tiles. <code>setText()</code> spreads text over them by code point, one line per row, and every tile flips forward to its letter, the way the real ones do.</p>
+        <pre><code>&lt;split-flap-board id="board"&gt;
+  &lt;split-flap-row&gt;
+    &lt;split-flap-tile&gt;&lt;/split-flap-tile&gt;
+    &lt;!-- …four more… --&gt;
+  &lt;/split-flap-row&gt;
+&lt;/split-flap-board&gt;
 
-  <section>
-    <h2>Another look: just custom properties</h2>
-    <split-flap-board class="paper" id="paper" step-ms="110">
-      <split-flap-row>
-        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
-        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
-        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
-      </split-flap-row>
-      <split-flap-row>
-        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
-        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
-        <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
-      </split-flap-row>
-    </split-flap-board>
-  </section>
+board.setText("HELLO");</code></pre>
+      </div>
+      <div class="demo">
+        <div class="frame small-frame">
+          <split-flap-board id="hello" class="mini" step-ms="110">
+            <split-flap-row>
+              <split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile><split-flap-tile></split-flap-tile>
+            </split-flap-row>
+          </split-flap-board>
+        </div>
+        <div class="chips" id="hello-chips" role="group" aria-label="Text to show">
+          <button class="chip on" data-text="HELLO">HELLO</button>
+          <button class="chip" data-text="WORLD">WORLD</button>
+          <button class="chip" data-text="FLAPS">FLAPS</button>
+          <button class="chip" data-text="12:45">12:45</button>
+        </div>
+      </div>
+    </section>
 
+    <section class="wide">
+      <h2>Any layout, any flap</h2>
+      <p>There are no rows and columns to configure. A departure board is a flex row with a logo tile, two wide tiles for the time, a run of letters and a status colour. A flap's content is plain markup, so a logo is an <code>&lt;svg&gt;</code>.</p>
+      <div class="frame wide-frame">
+        <split-flap-board id="departures" class="departures" step-ms="80"></split-flap-board>
+      </div>
+      <pre class="inline"><code>&lt;split-flap-tile name="logo0" value="coast"&gt;
+  &lt;split-flap-flap value=" "&gt;&lt;/split-flap-flap&gt;
+  &lt;split-flap-flap value="coast" label="Coast Express"&gt;&lt;svg viewBox="0 0 40 40"&gt;…&lt;/svg&gt;&lt;/split-flap-flap&gt;
+&lt;/split-flap-tile&gt;
+&lt;split-flap-tile name="h0" reel="00..23"&gt;&lt;/split-flap-tile&gt;   &lt;!-- one wide tile, two digits --&gt;</code></pre>
+    </section>
+
+    <section class="split reverse">
+      <div class="copy">
+        <h2>Wide tiles keep time</h2>
+        <p>A reel can be a number range. <code>reel="00..59"</code> makes a tile that flips through minutes, so a clock is three tiles, not six. Width is the CSS custom property <code>--split-flap-width</code>.</p>
+        <pre><code>&lt;split-flap-tile reel="00..23"&gt;&lt;/split-flap-tile&gt;
+&lt;split-flap-tile reel="00..59"&gt;&lt;/split-flap-tile&gt;
+&lt;split-flap-tile reel="00..59"&gt;&lt;/split-flap-tile&gt;</code></pre>
+      </div>
+      <div class="demo">
+        <div class="frame small-frame">
+          <split-flap-board id="clock" class="clock" step-ms="130">
+            <split-flap-row>
+              <split-flap-tile name="h" reel="00..23" value="00"></split-flap-tile>
+              <span class="sep">:</span>
+              <split-flap-tile name="m" reel="00..59" value="00"></split-flap-tile>
+              <span class="sep">:</span>
+              <split-flap-tile name="s" reel="00..59" value="00"></split-flap-tile>
+            </split-flap-row>
+          </split-flap-board>
+        </div>
+      </div>
+    </section>
+
+    <section class="wide">
+      <h2>Make it yours</h2>
+      <p>Size and look are CSS custom properties on the tile, the board, or anything above them. Type something, pick a look.</p>
+      <div class="controls">
+        <input id="say" type="text" maxlength="40" value="Style it with CSS" aria-label="Text for the board" autocomplete="off" spellcheck="false">
+        <div class="chips" id="themes" role="group" aria-label="Look">
+          <button class="chip on" data-theme="classic">Classic</button>
+          <button class="chip" data-theme="paper">Paper</button>
+          <button class="chip" data-theme="amber">Amber</button>
+          <button class="chip" data-theme="mint">Mint</button>
+        </div>
+      </div>
+      <div class="frame wide-frame">
+        <split-flap-board id="themed" class="themed classic" step-ms="95"></split-flap-board>
+      </div>
+      <pre class="inline"><code>split-flap-board.paper {
+  --split-flap-flap-color: #f1ede2;  --split-flap-text-color: #222;
+  --split-flap-board-color: #cfc8b6; --split-flap-radius: .5rem;
+}</code></pre>
+    </section>
+
+    <section class="get">
+      <h2>Use it</h2>
+      <p>No dependencies, about 5 kB gzipped, and no sound. It works in React, Vue and Svelte as it is, because it is just elements.</p>
+      <pre class="inline"><code>git clone https://github.com/alcaeus/split-flap-display
+npm install &amp;&amp; npm run dev</code></pre>
+      <p><a class="button" href="https://github.com/alcaeus/split-flap-display#readme">Read the docs <span aria-hidden="true">↗</span></a></p>
+    </section>
+  </main>
+
+  <footer>MIT licensed · <a href="https://github.com/alcaeus/split-flap-display">alcaeus/split-flap-display</a></footer>
   <script type="module" src="./main.ts"></script>
 </body>
 </html>
